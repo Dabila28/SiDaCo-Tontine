@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SiDaCo Tontine</title>
+<meta name="theme-color" content="#0057FF">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SiDaCo">
+<link rel="manifest" id="pwa-manifest">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue:#0057FF; --blue2:#1A6BFF; --blue3:#003FCC; --bluefade:rgba(0,87,255,.1);
+  --bg:#F4F7FF; --card:#fff; --border:rgba(0,87,255,.13);
+  --text:#0A1628; --text2:#5A6A8E; --text3:#9AAAC8;
+  --green:#12B06A; --red:#E03535; --gold:#F0A500;
+  --r:14px; --r2:20px; --shadow:0 4px 24px rgba(0,87,255,.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden}
+
+/* ─ LAYOUT ─ */
+#app{display:flex;flex-direction:column;min-height:100vh;max-width:480px;margin:0 auto;position:relative}
+.page{display:none;flex:1;overflow-y:auto;padding-bottom:80px}
+.page.active{display:block}
+
+/* ─ HEADER ─ */
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:0 16px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,87,255,.07)}
+.topbar-inner{height:58px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-icon{width:34px;height:34px;background:var(--blue);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 12px rgba(0,87,255,.35)}
+.logo-text{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--blue)}
+.logo-sub{font-size:9px;color:var(--text2);letter-spacing:1.8px;text-transform:uppercase;font-weight:500}
+.install-btn-top{background:var(--bluefade);border:1px solid var(--border);border-radius:9px;padding:7px 12px;color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;transition:.2s}
+.install-btn-top:hover{background:var(--blue);color:#fff}
+
+/* ─ BOTTOM NAV ─ */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fff;border-top:1px solid var(--border);display:flex;z-index:50;box-shadow:0 -4px 20px rgba(0,87,255,.07)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px 14px;cursor:pointer;border:none;background:transparent;color:var(--text2);font-size:9.5px;font-weight:600;letter-spacing:.3px;font-family:'DM Sans',sans-serif;transition:.15s}
+.nav-item .ni{font-size:21px;line-height:1}
+.nav-item.active{color:var(--blue)}
+
+/* ─ CONTAINER ─ */
+.cnt{padding:18px 16px}
+
+/* ─ HERO ─ */
+.hero{background:linear-gradient(135deg,#0057FF 0%,#1A6BFF 40%,#0040CC 100%);border-radius:var(--r2);padding:26px 22px;margin-bottom:18px;position:relative;overflow:hidden;color:#fff}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,.08);border-radius:50%}
+.hero::after{content:'';position:absolute;bottom:-30px;left:-20px;width:120px;height:120px;background:rgba(255,255,255,.05);border-radius:50%}
+.hero-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:700;opacity:.75;margin-bottom:6px}
+.hero-amount{font-family:'Playfair Display',serif;font-size:40px;font-weight:900;line-height:1;margin-bottom:4px}
+.hero-amount small{font-size:18px;font-weight:700;opacity:.8}
+.hero-cycle{font-size:12px;opacity:.65;margin-bottom:18px}
+.hero-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hero-stat{background:rgba(255,255,255,.15);border-radius:11px;padding:10px 8px;text-align:center;backdrop-filter:blur(4px)}
+.hero-stat-v{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.hero-stat-l{font-size:9px;opacity:.65;letter-spacing:.4px;margin-top:2px}
+
+/* ─ WAVE BTN ─ */
+.wave-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px;background:linear-gradient(135deg,#0099E6,#006AA6);border:none;border-radius:var(--r);color:#fff;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;margin-bottom:12px;font-family:'DM Sans',sans-serif;box-shadow:0 5px 18px rgba(0,153,230,.35);transition:.15s}
+.wave-btn:hover{transform:translateY(-1px);box-shadow:0 7px 24px rgba(0,153,230,.45)}
+.wave-logo{width:26px;height:26px;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#0099E6;font-size:13px}
+
+/* ─ SECTION TITLE ─ */
+.stitle{display:flex;align-items:center;gap:8px;font-family:'Playfair Display',serif;font-size:17px;font-weight:700;margin-bottom:14px}
+.stitle-dot{width:6px;height:6px;background:var(--blue);border-radius:50%;box-shadow:0 0 0 3px var(--bluefade)}
+
+/* ─ CARD ─ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.card-sm{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;box-shadow:0 2px 10px rgba(0,87,255,.06);margin-bottom:10px}
+
+/* ─ PARTICIPANT ROW ─ */
+.p-row{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--blue3));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:.5px}
+.p-info{flex:1;min-width:0}
+.p-name{font-weight:600;font-size:14px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.p-right{text-align:right;flex-shrink:0}
+
+/* ─ BADGES ─ */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.2px}
+.badge-ok{background:rgba(18,176,106,.12);color:var(--green)}
+.badge-pending{background:rgba(0,87,255,.1);color:var(--blue)}
+.badge-late{background:rgba(224,53,53,.1);color:var(--red)}
+.badge-off{background:rgba(90,106,142,.1);color:var(--text2)}
+
+/* ─ STAT CARDS ─ */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;box-shadow:0 2px 10px rgba(0,87,255,.06)}
+.stat-label{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:6px}
+.stat-val{font-family:'Playfair Display',serif;font-size:22px;font-weight:700}
+.stat-val.blue{color:var(--blue)}
+.stat-val.green{color:var(--green)}
+.stat-val.red{color:var(--red)}
+.stat-val.gold{color:var(--gold)}
+
+/* ─ FORMS ─ */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.9px;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:#F4F7FF;border:1.5px solid var(--border);border-radius:11px;padding:12px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px var(--bluefade)}
+.field select{appearance:none;cursor:pointer}
+.field textarea{resize:vertical;min-height:72px}
+.field input::placeholder{color:var(--text3)}
+
+/* ─ BUTTONS ─ */
+.btn{width:100%;padding:14px;border:none;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-blue{background:linear-gradient(135deg,var(--blue),var(--blue3));color:#fff;box-shadow:0 4px 18px rgba(0,87,255,.3)}
+.btn-blue:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(0,87,255,.4)}
+.btn-green{background:linear-gradient(135deg,#12B06A,#0A8050);color:#fff;box-shadow:0 4px 16px rgba(18,176,106,.25)}
+.btn-red{background:linear-gradient(135deg,#E03535,#B52020);color:#fff;box-shadow:0 4px 16px rgba(224,53,53,.25)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text2)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{padding:7px 13px;font-size:12px;font-weight:600;border-radius:8px;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:.15s}
+.btn-sm-ok{background:rgba(18,176,106,.12);color:var(--green)}
+.btn-sm-ok:hover{background:rgba(18,176,106,.22)}
+.btn-sm-del{background:rgba(224,53,53,.1);color:var(--red)}
+.btn-sm-del:hover{background:rgba(224,53,53,.2)}
+.btn-sm-warn{background:rgba(240,165,0,.12);color:var(--gold)}
+.btn-sm-warn:hover{background:rgba(240,165,0,.22)}
+.btn-sm-blue{background:var(--bluefade);color:var(--blue)}
+.btn-sm-blue:hover{background:rgba(0,87,255,.18)}
+
+/* ─ TABS ─ */
+.tabs{display:flex;background:#EEF4FF;border-radius:12px;padding:4px;margin-bottom:18px;gap:4px}
+.tab{flex:1;padding:9px 4px;border-radius:9px;border:none;background:transparent;color:var(--text2);font-size:11.5px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s;white-space:nowrap}
+.tab.active{background:#fff;color:var(--blue);box-shadow:0 2px 10px rgba(0,87,255,.12)}
+
+/* ─ CHIPS ─ */
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.chip{padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:transparent;color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:.2s}
+.chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* ─ SEARCH ─ */
+.search-wrap{position:relative;margin-bottom:14px}
+.search-wrap input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:12px;padding:11px 14px 11px 40px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.search-wrap input:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--bluefade)}
+.search-wrap::before{content:'🔍';position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.5}
+
+/* ─ EMPTY ─ */
+.empty{text-align:center;padding:50px 20px;color:var(--text2)}
+.empty .ei{font-size:44px;margin-bottom:12px;opacity:.5}
+.empty p{font-size:13px}
+
+/* ─ DIVIDER ─ */
+.divider{height:1px;background:var(--border);margin:16px 0}
+
+/* ─ INFO BOX ─ */
+.info-box{background:var(--bluefade);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:14px}
+.info-box strong{color:var(--blue)}
+.info-box-warn{background:rgba(240,165,0,.08);border-color:rgba(240,165,0,.25);color:#8a6500}
+.info-box-warn strong{color:var(--gold)}
+.info-box-red{background:rgba(224,53,53,.07);border-color:rgba(224,53,53,.2);color:#8a2020}
+
+/* ─ MODAL ─ */
+.overlay{position:fixed;inset:0;background:rgba(10,22,40,.65);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:.25s}
+.overlay.open{opacity:1;pointer-events:all}
+.modal{background:#fff;border-radius:22px 22px 0 0;padding:24px 18px 40px;width:100%;max-width:480px;transform:translateY(100%);transition:transform .3s cubic-bezier(.3,0,.1,1)}
+.overlay.open .modal{transform:translateY(0)}
+.modal-handle{width:38px;height:4px;background:var(--border);border-radius:2px;margin:-6px auto 18px}
+.modal h3{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:4px;color:var(--text)}
+.modal>p{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+/* ─ TOAST ─ */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:#fff;border:1.5px solid var(--border);border-radius:30px;padding:11px 22px;font-size:13px;font-weight:600;z-index:500;opacity:0;transition:.3s;white-space:nowrap;box-shadow:0 6px 28px rgba(0,87,255,.14);max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.ok{border-color:rgba(18,176,106,.35);color:var(--green)}
+.toast.err{border-color:rgba(224,53,53,.35);color:var(--red)}
+.toast.inf{border-color:var(--border);color:var(--blue)}
+
+/* ─ HISTORY ITEMS ─ */
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;margin-bottom:9px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,87,255,.05)}
+.hist-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.hist-icon.pay{background:rgba(18,176,106,.12)}
+.hist-icon.draw{background:rgba(0,87,255,.1)}
+.hist-info{flex:1;min-width:0}
+.hist-name{font-weight:600;font-size:13px;color:var(--text)}
+.hist-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.hist-amount{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--green);text-align:right;white-space:nowrap}
+
+/* ─ MY SPACE ─ */
+.code-input-wrap{display:flex;gap:8px;margin-bottom:16px}
+.code-input-wrap input{flex:1;text-align:center;font-size:22px;font-weight:700;letter-spacing:6px;text-transform:uppercase;background:#F4F7FF;border:1.5px solid var(--border);border-radius:12px;padding:14px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:.2s}
+.code-input-wrap input:focus{border-color:var(--blue);background:#fff}
+
+.profile-card{background:linear-gradient(135deg,var(--blue),var(--blue3));border-radius:var(--r2);padding:22px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+.profile-card::after{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(255,255,255,.1);border-radius:50%}
+.profile-avatar-big{width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff;margin-bottom:12px;border:2px solid rgba(255,255,255,.3)}
+.profile-name-big{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:2px}
+.profile-code{font-size:12px;opacity:.7;letter-spacing:1px;margin-bottom:14px}
+.profile-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile-stat{background:rgba(255,255,255,.15);border-radius:11px;padding:10px;text-align:center;backdrop-filter:blur(4px)}
+.profile-stat-v{font-family:'Playfair Display',serif;font-size:20px;font-weight:700}
+.profile-stat-l{font-size:10px;opacity:.65;margin-top:2px}
+
+.pay-history-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.pay-history-row:last-child{border-bottom:none}
+
+/* ─ DECLARE PAYMENT ─ */
+.declare-wrap{background:rgba(18,176,106,.05);border:1.5px solid rgba(18,176,106,.2);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.declare-title{font-size:12px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+
+/* ─ ADMIN TABS ─ */
+.admin-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}
+.admin-tab{padding:10px 6px;border-radius:11px;border:1.5px solid var(--border);background:var(--card);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;transition:.2s;line-height:1.3}
+.admin-tab.active{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 4px 14px rgba(0,87,255,.25)}
+
+/* ─ DAY VIEW ─ */
+.day-row{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,87,255,.04)}
+.day-status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.ds-paid{background:var(--green)}
+.ds-pending{background:var(--gold)}
+.ds-none{background:rgba(90,106,142,.3)}
+
+/* ─ LOTTERY ─ */
+.lottery-box{background:var(--card);border:1.5px solid var(--border);border-radius:var(--r2);padding:22px;margin-bottom:14px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.lottery-pot{font-family:'Playfair Display',serif;font-size:36px;font-weight:900;color:var(--blue);margin:8px 0 4px}
+.lottery-pot-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.drum{height:72px;overflow:hidden;background:#F4F7FF;border:1.5px solid var(--border);border-radius:13px;position:relative;margin:18px auto;max-width:280px}
+.drum::before,.drum::after{content:'';position:absolute;left:0;right:0;height:24px;z-index:2}
+.drum::before{top:0;background:linear-gradient(to bottom,#F4F7FF,transparent)}
+.drum::after{bottom:0;background:linear-gradient(to top,#F4F7FF,transparent)}
+.drum-hl{position:absolute;top:50%;left:8px;right:8px;transform:translateY(-50%);height:30px;border:2px solid var(--blue);border-radius:8px;background:var(--bluefade);z-index:1}
+.drum-reel{display:flex;flex-direction:column;align-items:center}
+.drum-item{height:40px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:var(--text2);width:100%;padding:0 16px}
+.drum-item.win-item{color:var(--blue);font-size:15px}
+.lottbtn{width:100%;padding:15px;background:linear-gradient(135deg,#0057FF,#0040CC);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 18px rgba(0,87,255,.3);transition:.15s;margin-bottom:10px}
+.lottbtn:hover{transform:translateY(-1px)}
+.lottbtn:disabled{opacity:.5;cursor:default;transform:none}
+.lottbtn.reset{background:linear-gradient(135deg,#E03535,#B52020);box-shadow:0 5px 18px rgba(224,53,53,.25)}
+.lott-result-wrap{display:none;text-align:center;padding:10px 0}
+.lott-result-wrap.show{display:block;animation:popin .5s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes popin{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}
+.lott-winner-name{font-family:'Playfair Display',serif;font-size:28px;font-weight:900;color:var(--blue);margin:10px 0 4px}
+.lott-winner-sub{font-size:13px;color:var(--text2);margin-bottom:16px}
+.confetti-wrap{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.cf{position:absolute;width:8px;height:8px;border-radius:2px;opacity:0}
+@keyframes cfall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(400px) rotate(720deg);opacity:0}}
+
+/* ─ PAYMENT TABLE (admin) ─ */
+.pay-table-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.pay-table-row:last-child{border-bottom:none}
+.pay-table-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* ─ WINNER BANNER ─ */
+.winner-banner{background:linear-gradient(135deg,var(--blue),var(--blue3));border-radius:16px;padding:16px 18px;display:flex;align-items:center;gap:14px;color:#fff;margin-bottom:16px}
+.winner-trophy{font-size:36px}
+.winner-bl{font-size:10px;opacity:.7;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+.winner-bn{font-family:'Playfair Display',serif;font-size:20px;font-weight:900}
+.winner-ba{font-size:12px;opacity:.75;margin-top:2px}
+
+/* ─ CODE BADGE ─ */
+.code-badge{display:inline-flex;align-items:center;gap:5px;background:var(--bluefade);border:1px solid var(--border);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--blue);letter-spacing:2px;cursor:pointer;transition:.15s}
+.code-badge:hover{background:var(--blue);color:#fff}
+
+/* ─ ADMIN LOGIN ─ */
+.admin-login-wrap{padding:40px 20px}
+.admin-login-card{background:var(--card);border:1.5px solid var(--border);border-radius:22px;padding:32px 22px;box-shadow:0 8px 40px rgba(0,87,255,.1)}
+.admin-login-card h2{font-family:'Playfair Display',serif;font-size:24px;margin-bottom:5px;color:var(--text)}
+.admin-login-card>p{font-size:13px;color:var(--text2);margin-bottom:24px}
+
+/* ─ PARTICIPANT CODE BOX ─ */
+.code-display{background:var(--bluefade);border:1.5px dashed var(--blue);border-radius:12px;padding:14px;text-align:center;margin-bottom:14px}
+.code-display .code-val{font-size:28px;font-weight:700;letter-spacing:8px;color:var(--blue);font-family:'DM Sans',sans-serif}
+.code-display .code-hint{font-size:11px;color:var(--text2);margin-top:4px}
+
+/* ─ WEEK NAV ─ */
+.week-nav{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.week-nav-btn{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--border);background:var(--card);color:var(--blue);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-weight:700;transition:.15s;flex-shrink:0}
+.week-nav-btn:hover{background:var(--blue);color:#fff}
+.week-nav-btn:disabled{opacity:.3;cursor:default}
+.week-nav-center{flex:1;text-align:center}
+.week-nav-label{font-weight:700;font-size:14px;color:var(--text)}
+.week-nav-range{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ─ ANIM ─ */
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.page.active>.cnt>*{animation:fadeup .3s ease both}
+.page.active>.cnt>*:nth-child(2){animation-delay:.05s}
+.page.active>.cnt>*:nth-child(3){animation-delay:.1s}
+.page.active>.cnt>*:nth-child(4){animation-delay:.15s}
+
+/* ─ SCROLLBAR ─ */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ═══ TOPBAR ═══ -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">
+      <div class="logo-icon">🤝</div>
+      <div>
+        <div class="logo-text">SiDaCo</div>
+        <div class="logo-sub">Tontine</div>
+      </div>
+    </div>
+    <button class="install-btn-top" id="install-top-btn" onclick="openInstallModal()">📲 Installer</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PAGE : ACCUEIL -->
+<!-- ═══════════════════════════════════════ -->
+<div class="page active" id="pg-home">
+<div class="cnt">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-label">💰 Cagnotte — Semaine en cours</div>
+    <div class="hero-amount" id="h-weekly-total">0 <small>FCFA</small></div>
+    <div class="hero-cycle" id="h-cycle-name">Chargement…</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-v" id="h-members">0</div>
+        <div class="hero-stat-l">Membres</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-v" id="h-paid-today">0</div>
+        <div class="hero-stat-l">Payés aujourd'hui</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-v" id="h-pending">0</div>
+        <div class="hero-stat-l">En attente</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave -->
+  <a href="https://pay.wave.com/m/M_ci_vYZCTXcW-Fyo/c/ci/" target="_blank" class="wave-btn">
+    <div class="wave-logo">W</div>
+    Payer via Wave — SiDaCo.Tech
+  </a>
+
+  <div class="info-box info-box-warn">
+    ⚠️ <strong>Frais fixes : 750 FCFA</strong> s'ajoutent à chaque paiement journalier.
+  </div>
+
+  <!-- Install -->
+  <div class="card" style="display:flex;align-items:center;gap:14px;cursor:pointer" onclick="openInstallModal()">
+    <div style="font-size:32px">📲</div>
+    <div style="flex:1">
+      <div style="font-weight:700;font-size:14px;color:var(--text)">Installer l'application</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:2px">Accès rapide depuis votre écran d'accueil</div>
+    </div>
+    <div style="color:var(--blue);font-size:18px;font-weight:700">›</div>
+  </div>
+
+  <!-- Bénéficiaire semaine -->
+  <div id="h-winner-banner"></div>
+
+  <!-- Participants actifs -->
+  <div class="stitle"><div class="stitle-dot"></div>Participants actifs</div>
+  <div id="h-participants-list">
+    <div class="empty"><div class="ei">👥</div><p>Aucun participant.<br>L'admin peut en ajouter.</p></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PAGE : HISTORIQUE -->
+<!-- ═══════════════════════════════════════ -->
+<div class="page" id="pg-hist">
+<div class="cnt">
+
+  <div class="stitle"><div class="stitle-dot"></div>Historique</div>
+
+  <div class="tabs" id="hist-tabs">
+    <button class="tab active" onclick="switchHistTab('pays',this)">💳 Paiements</button>
+    <button class="tab" onclick="switchHistTab('weeks',this)">📅 Semaines</button>
+    <button class="tab" onclick="switchHistTab('winners',this)">🏆 Gagnants</button>
+  </div>
+
+  <!-- Paiements -->
+  <div id="hv-pays">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Total collecté</div><div class="stat-val green" id="hv-total">0 F</div></div>
+      <div class="stat-card"><div class="stat-label">Nb paiements</div><div class="stat-val blue" id="hv-count">0</div></div>
+    </div>
+    <div class="search-wrap"><input type="text" placeholder="Rechercher…" oninput="filterHistPays(this.value)"></div>
+    <div id="hv-pays-list"></div>
+  </div>
+
+  <!-- Semaines -->
+  <div id="hv-weeks" style="display:none">
+    <div class="week-nav">
+      <button class="week-nav-btn" onclick="histNavWeek(-1)">‹</button>
+      <div class="week-nav-center">
+        <div class="week-nav-label" id="hv-week-lbl">Semaine en cours</div>
+        <div class="week-nav-range" id="hv-week-rng"></div>
+      </div>
+      <button class="week-nav-btn" onclick="histNavWeek(1)" id="hv-week-next">›</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Collecté</div><div class="stat-val green" id="hv-wk-total">0 F</div></div>
+      <div class="stat-card"><div class="stat-label">Paiements</div><div class="stat-val blue" id="hv-wk-count">0</div></div>
+    </div>
+    <div id="hv-weeks-winner"></div>
+    <div id="hv-weeks-list"></div>
+  </div>
+
+  <!-- Gagnants -->
+  <div id="hv-winners" style="display:none">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">Semaines jouées</div><div class="stat-val blue" id="hv-gw-weeks">0</div></div>
+      <div class="stat-card"><div class="stat-label">Total reversé</div><div class="stat-val green" id="hv-gw-rev">0 F</div></div>
+    </div>
+    <div id="hv-winners-list"></div>
+  </div>
+
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PAGE : MON ESPACE -->
+<!-- ═══════════════════════════════════════ -->
+<div class="page" id="pg-me">
+<div class="cnt">
+
+  <div class="stitle"><div class="stitle-dot"></div>Mon Espace</div>
+
+  <!-- Code entry -->
+  <div id="me-code-section">
+    <div class="card">
+      <div style="text-align:center;padding:10px 0 16px">
+        <div style="font-size:36px;margin-bottom:10px">🔑</div>
+        <div style="font-weight:700;font-size:16px;color:var(--text);margin-bottom:6px">Entrez votre code personnel</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:20px">Code à 6 caractères remis par l'administrateur</div>
+      </div>
+      <div class="code-input-wrap">
+        <input type="text" id="me-code-input" maxlength="6" placeholder="ABC123" autocomplete="off" oninput="this.value=this.value.toUpperCase()">
+      </div>
+      <button class="btn btn-blue" onclick="loadMeProfile()">Accéder à mon espace</button>
+    </div>
+  </div>
+
+  <!-- Profile -->
+  <div id="me-profile-section" style="display:none">
+
+    <div class="profile-card" id="me-profile-card">
+      <div class="profile-avatar-big" id="me-avatar">?</div>
+      <div class="profile-name-big" id="me-name">—</div>
+      <div class="profile-code" id="me-code-disp">Code: ——</div>
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="profile-stat-v" id="me-total-paid">0 F</div>
+          <div class="profile-stat-l">Total payé</div>
+        </div>
+        <div class="profile-stat">
+          <div class="profile-stat-v" id="me-pays-count">0</div>
+          <div class="profile-stat-l">Paiements</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Payer aujourd'hui -->
+    <div class="declare-wrap">
+      <div class="declare-title">✅ Déclarer mon paiement Wave d'aujourd'hui</div>
+      <div class="info-box-warn info-box" style="margin-bottom:12px">
+        ⚠️ Pensez à inclure <strong>750 FCFA de frais</strong> en plus de votre cotisation.
+      </div>
+      <div class="field">
+        <label>Montant cotisation (FCFA)</label>
+        <input type="number" id="me-amount" placeholder="Ex: 5 000">
+      </div>
+      <div class="field">
+        <label>Référence Wave (optionnel)</label>
+        <input type="text" id="me-ref" placeholder="Ex: Ref #WV-12345">
+      </div>
+      <a href="https://pay.wave.com/m/M_ci_vYZCTXcW-Fyo/c/ci/" target="_blank" class="wave-btn" style="margin-bottom:10px;font-size:14px;padding:13px">
+        <div class="wave-logo">W</div> Payer d'abord via Wave
+      </a>
+      <button class="btn btn-green" onclick="meDeclarePayment()" style="font-size:14px">📤 Déclarer mon paiement</button>
+      <p style="font-size:11px;color:var(--text2);text-align:center;margin-top:8px">L'admin validera votre paiement après vérification.</p>
+    </div>
+
+    <!-- Mes paiements -->
+    <div class="stitle" style="margin-top:4px"><div class="stitle-dot"></div>Mes paiements</div>
+    <div id="me-payments-list">
+      <div class="empty"><div class="ei">💳</div><p>Aucun paiement enregistré.</p></div>
+    </div>
+
+    <button class="btn btn-outline" onclick="meLogout()" style="margin-top:8px;width:100%;padding:12px">Quitter mon espace</button>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- PAGE : ADMIN -->
+<!-- ═══════════════════════════════════════ -->
+<div class="page" id="pg-admin">
+<div class="cnt">
+
+  <!-- LOGIN -->
+  <div id="admin-login-section">
+    <div class="admin-login-wrap" style="padding:20px 0">
+      <div class="admin-login-card">
+        <div style="font-size:36px;margin-bottom:12px">🔐</div>
+        <h2>Espace Administrateur</h2>
+        <p>Accès réservé à l'administrateur SiDaCo.</p>
+        <div class="field"><label>Identifiant</label><input type="text" id="al-user" autocomplete="username" placeholder="Identifiant"></div>
+        <div class="field"><label>Mot de passe</label><input type="password" id="al-pass" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')adminLogin()"></div>
+        <button class="btn btn-blue" onclick="adminLogin()">Se connecter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="admin-dashboard" style="display:none">
+
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+      <div>
+        <div style="font-weight:700;font-size:16px;color:var(--text)">Tableau de bord</div>
+        <div style="font-size:11px;background:var(--blue);color:#fff;padding:2px 9px;border-radius:20px;display:inline-block;font-weight:700;letter-spacing:.8px;margin-top:4px">ADMIN</div>
+      </div>
+      <button class="btn-sm btn-sm-del" onclick="adminLogout()">Déconnexion</button>
+    </div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab active" onclick="switchAdminTab('payments',this)">💳 Paiements</button>
+      <button class="admin-tab" onclick="switchAdminTab('participants',this)">👥 Participants</button>
+      <button class="admin-tab" onclick="switchAdminTab('dayview',this)">📅 Vue par jour</button>
+      <button class="admin-tab" onclick="switchAdminTab('lottery',this)">🎲 Tirage hebdo</button>
+    </div>
+
+    <!-- ── TAB: PAIEMENTS ── -->
+    <div id="atab-payments">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">En attente</div><div class="stat-val gold" id="at-pending-count">0</div></div>
+        <div class="stat-card"><div class="stat-label">Confirmés</div><div class="stat-val green" id="at-confirmed-count">0</div></div>
+      </div>
+      <div class="chips" id="pay-filter-chips">
+        <button class="chip active" onclick="filterAdminPays('all',this)">Tous</button>
+        <button class="chip" onclick="filterAdminPays('pending',this)">⏳ En attente</button>
+        <button class="chip" onclick="filterAdminPays('confirmed',this)">✅ Confirmés</button>
+        <button class="chip" onclick="filterAdminPays('rejected',this)">❌ Rejetés</button>
+      </div>
+      <div id="at-pays-list"></div>
+    </div>
+
+    <!-- ── TAB: PARTICIPANTS ── -->
+    <div id="atab-participants" style="display:none">
+      <!-- Add participant -->
+      <div class="card" style="margin-bottom:16px">
+        <div class="stitle" style="margin-bottom:14px"><div class="stitle-dot"></div>Ajouter un participant</div>
+        <div class="field"><label>Nom complet</label><input type="text" id="ap-name" placeholder="Prénom NOM"></div>
+        <div class="field"><label>Téléphone</label><input type="tel" id="ap-phone" placeholder="+225 07 00 00 00 00"></div>
+        <div class="field"><label>Montant cotisation (FCFA/jour)</label><input type="number" id="ap-amount" placeholder="Ex: 5000"></div>
+        <button class="btn btn-blue" onclick="addParticipant()">➕ Ajouter et générer le code</button>
+      </div>
+      <!-- List -->
+      <div class="stitle"><div class="stitle-dot"></div>Membres (<span id="ap-count">0</span>)</div>
+      <div id="at-parts-list"></div>
+    </div>
+
+    <!-- ── TAB: VUE PAR JOUR ── -->
+    <div id="atab-dayview" style="display:none">
+      <div class="field">
+        <label>Choisir une date</label>
+        <input type="date" id="dv-date" onchange="renderDayView()">
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Payés</div><div class="stat-val green" id="dv-paid-count">0</div></div>
+        <div class="stat-card"><div class="stat-label">Non payés</div><div class="stat-val red" id="dv-unpaid-count">0</div></div>
+      </div>
+      <div id="at-dayview-list"></div>
+    </div>
+
+    <!-- ── TAB: TIRAGE HEBDO ── -->
+    <div id="atab-lottery" style="display:none">
+      <div class="lottery-box">
+        <div class="confetti-wrap" id="lott-confetti"></div>
+        <div class="lottery-pot-label">🎰 Cagnotte de la semaine</div>
+        <div class="lottery-pot" id="lott-pot">0 F</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:4px" id="lott-week-range"></div>
+        <div style="font-size:12px;color:var(--text2)" id="lott-eligible-info"></div>
+
+        <!-- Drum -->
+        <div class="drum" id="lott-drum" style="display:none">
+          <div class="drum-hl"></div>
+          <div class="drum-reel" id="lott-reel"></div>
+        </div>
+
+        <!-- Winner result -->
+        <div class="lott-result-wrap" id="lott-result">
+          <div style="font-size:56px">🏆</div>
+          <div style="font-size:13px;color:var(--blue);font-weight:700;letter-spacing:1.5px;text-transform:uppercase">Bénéficiaire</div>
+          <div class="lott-winner-name" id="lott-winner-name">—</div>
+          <div class="lott-winner-sub" id="lott-winner-sub"></div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-outline" style="flex:1;padding:11px;font-size:14px" onclick="closeLottResult()">Annuler</button>
+            <button class="btn btn-green" style="flex:2;padding:11px;font-size:14px" id="lott-confirm-btn" onclick="confirmLottWinner()">✅ Confirmer</button>
+          </div>
+        </div>
+
+        <button class="lottbtn" id="lott-spin-btn" onclick="spinLottery()">🎲 Lancer le tirage</button>
+        <button class="lottbtn reset" onclick="resetLotteryCycle()" style="font-size:13px;padding:12px">🔄 Réinitialiser le cycle</button>
+      </div>
+
+      <!-- Past winners this cycle -->
+      <div class="stitle"><div class="stitle-dot"></div>Gagnants du cycle actuel</div>
+      <div id="at-cycle-winners"></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ═══ BOTTOM NAV ═══ -->
+<div class="bottom-nav">
+  <button class="nav-item active" onclick="goPage('home')" id="nav-home"><div class="ni">🏠</div>Accueil</button>
+  <button class="nav-item" onclick="goPage('hist')" id="nav-hist"><div class="ni">📋</div>Historique</button>
+  <button class="nav-item" onclick="goPage('me')" id="nav-me"><div class="ni">👤</div>Mon espace</button>
+  <button class="nav-item" onclick="goPage('admin')" id="nav-admin"><div class="ni">🔐</div>Admin</button>
+</div>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- Install Modal -->
+<div class="overlay" id="install-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>📲 Installer l'application</h3>
+    <p>Accédez à SiDaCo Tontine depuis votre écran d'accueil.</p>
+    <div class="info-box" style="margin-bottom:12px">
+      <strong>📱 iPhone / iPad (Safari)</strong><br>
+      1. Ouvrez dans Safari<br>
+      2. Icône Partager ↑ → <strong>"Sur l'écran d'accueil"</strong><br>
+      3. Appuyez sur Ajouter
+    </div>
+    <div class="info-box" style="margin-bottom:18px">
+      <strong>🤖 Android (Chrome)</strong><br>
+      1. Menu ⋮ → <strong>"Ajouter à l'écran d'accueil"</strong><br>
+      2. Appuyez sur Ajouter
+    </div>
+    <button id="native-install-btn" class="btn btn-blue" style="display:none;margin-bottom:10px" onclick="triggerInstall()">⬇️ Installer maintenant</button>
+    <button class="btn btn-outline" onclick="closeModal('install-modal')">Fermer</button>
+  </div>
+</div>
+
+<!-- Delete Confirm -->
+<div class="overlay" id="del-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h3>⚠️ Confirmer la suppression</h3>
+    <p id="del-modal-msg">Cette action est irréversible.</p>
+    <div style="display:flex;gap:10px;margin-top:16px">
+      <button class="btn btn-outline" style="flex:1;padding:12px" onclick="closeModal('del-modal')">Annuler</button>
+      <button class="btn btn-red" style="flex:1;padding:12px" id="del-confirm-btn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Code Reveal -->
+<div class="overlay" id="code-modal">
+  <div class="modal" style="text-align:center">
+    <div class="modal-handle"></div>
+    <h3>✅ Participant ajouté !</h3>
+    <p>Communiquez ce code <strong>uniquement</strong> au participant.</p>
+    <div class="code-display">
+      <div class="code-val" id="cm-code">——</div>
+      <div class="code-hint">Code d'accès personnel — 6 caractères</div>
+    </div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px" id="cm-name"></div>
+    <button class="btn btn-blue" onclick="closeModal('code-modal')">Compris, fermer</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══ SCRIPT ═══ -->
+<script>
+// ══════════════════════════════════════════════
+// CONSTANTS & CONFIG
+// ══════════════════════════════════════════════
+const FRAIS = 750;
+const WAVE_LINK = 'https://pay.wave.com/m/M_ci_vYZCTXcW-Fyo/c/ci/';
+
+// ── ADMIN CREDENTIALS (ne pas partager) ──
+const ADMIN_ID   = 'sidaco_admin';
+const ADMIN_PASS = 'Sd@2025#Secure!';
+
+// ══════════════════════════════════════════════
+// DATA STORE
+// ══════════════════════════════════════════════
+function loadDb() {
+  return JSON.parse(localStorage.getItem('sdc_db') || 'null') || {
+    participants: [],  // {id, name, phone, amount, code, active, createdAt}
+    payments: [],      // {id, participantId, participantName, amount, frais, date, time, dateISO, ref, status, note}
+    winners: [],       // {id, participantId, participantName, weekLabel, weekStart, amount, method, date, time, dateISO, cycleId}
+    cycleId: 1,
+    cycleName: 'Cycle ' + new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'}),
+    nextId: 1
+  };
+}
+let db = loadDb();
+function save() { localStorage.setItem('sdc_db', JSON.stringify(db)); }
+
+// ══════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════
+const fmt = n => new Intl.NumberFormat('fr-FR').format(n||0);
+const fmtDate = iso => new Date(iso).toLocaleDateString('fr-FR');
+const fmtTime = iso => new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const fmtDT   = iso => `${fmtDate(iso)} à ${fmtTime(iso)}`;
+const today   = () => new Date().toISOString().split('T')[0];
+const nowISO  = () => new Date().toISOString();
+
+const FR_DAYS  = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];
+const FR_MONTHS= ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+
+function initials(name) {
+  return name.split(' ').filter(Boolean).map(w=>w[0]).join('').substring(0,2).toUpperCase();
+}
+
+function genCode() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for(let i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  // Ensure unique
+  const existing = db.participants.map(p=>p.code);
+  if(existing.includes(code)) return genCode();
+  return code;
+}
+
+function getWeekBounds(date) {
+  const d = new Date(date||Date.now());
+  const day = d.getDay();
+  const diffMon = day===0 ? -6 : 1-day;
+  const mon = new Date(d); mon.setDate(d.getDate()+diffMon); mon.setHours(0,0,0,0);
+  const sun = new Date(mon); sun.setDate(mon.getDate()+6); sun.setHours(23,59,59,999);
+  return {start:mon, end:sun};
+}
+
+function inWeek(isoDate, refDate) {
+  if(!isoDate) return false;
+  const {start,end} = getWeekBounds(refDate||Date.now());
+  const d = new Date(isoDate);
+  return d>=start && d<=end;
+}
+
+function weekLabel(refDate) {
+  const {start,end} = getWeekBounds(refDate);
+  return `${start.getDate()} ${FR_MONTHS[start.getMonth()]} — ${end.getDate()} ${FR_MONTHS[end.getMonth()]} ${end.getFullYear()}`;
+}
+
+function weekLabelShort(refDate) {
+  const {start} = getWeekBounds(refDate);
+  return `Sem. ${start.getDate()} ${FR_MONTHS[start.getMonth()]}`;
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+let currentPage = 'home';
+
+function goPage(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pg-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  currentPage = page;
+
+  if(page==='home')  renderHome();
+  if(page==='hist')  renderHistPays();
+  if(page==='me')    { /* user manages state */ }
+  if(page==='admin' && adminLoggedIn) renderAdminDash();
+}
+
+// ══════════════════════════════════════════════
+// HOME PAGE
+// ══════════════════════════════════════════════
+function renderHome() {
+  db = loadDb();
+  const now = Date.now();
+  const {start,end} = getWeekBounds(now);
+
+  // Weekly total (confirmed payments this week)
+  const weekPays = db.payments.filter(p=>p.status==='confirmed'&&inWeek(p.dateISO));
+  const weekTotal = weekPays.reduce((s,p)=>s+p.amount,0);
+  document.getElementById('h-weekly-total').innerHTML = fmt(weekTotal)+' <small>FCFA</small>';
+
+  // Cycle name
+  document.getElementById('h-cycle-name').textContent = db.cycleName || 'Cycle en cours';
+
+  // Active participants
+  const active = db.participants.filter(p=>p.active!==false);
+  document.getElementById('h-members').textContent = active.length;
+
+  // Paid today
+  const td = today();
+  const paidTodayIds = new Set(db.payments.filter(p=>p.status==='confirmed'&&p.date===td).map(p=>p.participantId));
+  document.getElementById('h-paid-today').textContent = paidTodayIds.size;
+  document.getElementById('h-pending').textContent = active.length - paidTodayIds.size;
+
+  // Winner banner
+  const w = (db.winners||[]).find(w=>inWeek(w.dateISO));
+  const banner = document.getElementById('h-winner-banner');
+  if(w) {
+    banner.innerHTML = `<div class="winner-banner">
+      <div class="winner-trophy">🏆</div>
+      <div>
+        <div class="winner-bl">Bénéficiaire de la semaine</div>
+        <div class="winner-bn">${w.participantName}</div>
+        <div class="winner-ba">A reçu ${fmt(w.amount)} FCFA · ${w.date}</div>
+      </div>
+    </div>`;
+  } else { banner.innerHTML=''; }
+
+  // Participants list
+  const list = document.getElementById('h-participants-list');
+  if(!active.length) {
+    list.innerHTML='<div class="empty"><div class="ei">👥</div><p>Aucun participant.</p></div>';
+    return;
+  }
+
+  list.innerHTML = active.map(p => {
+    const hasPaidToday = paidTodayIds.has(p.id);
+    const lastPay = db.payments.filter(x=>x.participantId===p.id&&x.status==='confirmed').pop();
+    return `<div class="card-sm p-row">
+      <div class="avatar">${initials(p.name)}</div>
+      <div class="p-info">
+        <div class="p-name">${p.name}</div>
+        <div class="p-meta">${p.phone||''} · ${fmt(p.amount)} F/jour</div>
+      </div>
+      <div class="p-right">
+        <span class="badge ${hasPaidToday?'badge-ok':'badge-pending'}">${hasPaidToday?'✅ Payé':'⏳ En attente'}</span>
+        ${lastPay?`<div style="font-size:10px;color:var(--text2);margin-top:3px">Dernier: ${lastPay.date}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════
+// HISTORIQUE
+// ══════════════════════════════════════════════
+let histTab = 'pays';
+let histWeekOffset = 0;
+let histPaySearch = '';
+
+function switchHistTab(tab, el) {
+  histTab = tab;
+  document.querySelectorAll('#hist-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('hv-pays').style.display = tab==='pays'?'block':'none';
+  document.getElementById('hv-weeks').style.display = tab==='weeks'?'block':'none';
+  document.getElementById('hv-winners').style.display = tab==='winners'?'block':'none';
+  if(tab==='pays') renderHistPays();
+  if(tab==='weeks') renderHistWeeks();
+  if(tab==='winners') renderHistWinners();
+}
+
+function filterHistPays(q) { histPaySearch=q.toLowerCase(); renderHistPays(); }
+
+function renderHistPays() {
+  db = loadDb();
+  let pays = [...db.payments].reverse();
+  if(histPaySearch) pays = pays.filter(p=>p.participantName.toLowerCase().includes(histPaySearch));
+
+  const confirmed = pays.filter(p=>p.status==='confirmed');
+  const tot = confirmed.reduce((s,p)=>s+p.amount,0);
+  const el = document.getElementById('hv-total');
+  const el2 = document.getElementById('hv-count');
+  if(el) el.textContent = fmt(tot)+' F';
+  if(el2) el2.textContent = pays.length;
+
+  const list = document.getElementById('hv-pays-list');
+  if(!list) return;
+  if(!pays.length) { list.innerHTML='<div class="empty"><div class="ei">💳</div><p>Aucun paiement.</p></div>'; return; }
+
+  list.innerHTML = pays.map(p => {
+    const stCls = p.status==='confirmed'?'badge-ok':p.status==='rejected'?'badge-late':'badge-pending';
+    const stLbl = p.status==='confirmed'?'✅ Confirmé':p.status==='rejected'?'❌ Rejeté':'⏳ En attente';
+    const cotis = p.amount - FRAIS;
+    return `<div class="hist-item">
+      <div class="hist-icon pay">${p.status==='confirmed'?'✅':p.status==='rejected'?'❌':'⏳'}</div>
+      <div class="hist-info">
+        <div class="hist-name">${p.participantName}</div>
+        <div class="hist-meta">📅 ${p.date} ${p.time?`· 🕐 ${p.time}`:''}</div>
+        <div class="hist-meta">Cotisation: ${fmt(cotis)} F · Frais: ${fmt(FRAIS)} F</div>
+        ${p.ref?`<div class="hist-meta">📝 ${p.ref}</div>`:''}
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="hist-amount" style="color:${p.status==='confirmed'?'var(--green)':p.status==='rejected'?'var(--red)':'var(--gold)'}">${fmt(p.amount)} F</div>
+        <span class="badge ${stCls}" style="font-size:10px;margin-top:4px">${stLbl}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function histNavWeek(dir) {
+  histWeekOffset += dir;
+  if(histWeekOffset > 0) histWeekOffset = 0;
+  document.getElementById('hv-week-next').disabled = histWeekOffset >= 0;
+  renderHistWeeks();
+}
+
+function renderHistWeeks() {
+  db = loadDb();
+  const ref = new Date(); ref.setDate(ref.getDate() + histWeekOffset*7);
+  const {start,end} = getWeekBounds(ref);
+  const isCurrent = histWeekOffset === 0;
+
+  document.getElementById('hv-week-lbl').textContent = isCurrent ? 'Semaine en cours' : weekLabelShort(ref);
+  document.getElementById('hv-week-rng').textContent = weekLabel(ref);
+  document.getElementById('hv-week-next').disabled = isCurrent;
+
+  const pays = db.payments.filter(p=>p.status==='confirmed'&&new Date(p.dateISO)>=start&&new Date(p.dateISO)<=end);
+  const tot = pays.reduce((s,p)=>s+p.amount,0);
+  document.getElementById('hv-wk-total').textContent = fmt(tot)+' F';
+  document.getElementById('hv-wk-count').textContent = pays.length;
+
+  // Winner
+  const winner = (db.winners||[]).find(w=>{ const d=new Date(w.dateISO); return d>=start&&d<=end; });
+  const wb = document.getElementById('hv-weeks-winner');
+  wb.innerHTML = winner ? `<div class="winner-banner" style="margin-bottom:14px">
+    <div class="winner-trophy">🏆</div>
+    <div><div class="winner-bl">Bénéficiaire</div><div class="winner-bn">${winner.participantName}</div><div class="winner-ba">A reçu ${fmt(winner.amount)} FCFA · ${winner.date}</div></div>
+  </div>` : '';
+
+  // Group by day
+  const list = document.getElementById('hv-weeks-list');
+  if(!pays.length) { list.innerHTML='<div class="empty"><div class="ei">📅</div><p>Aucun paiement cette semaine.</p></div>'; return; }
+
+  const byDay = {};
+  pays.forEach(p=>{
+    const key = p.date;
+    if(!byDay[key]) byDay[key]={date:p.date,dateISO:p.dateISO,pays:[],total:0};
+    byDay[key].pays.push(p); byDay[key].total+=p.amount;
+  });
+
+  const td = today();
+  list.innerHTML = Object.values(byDay).sort((a,b)=>new Date(b.dateISO)-new Date(a.dateISO)).map((day,i)=>{
+    const isToday = day.date===td;
+    const d = new Date(day.dateISO);
+    const dayName = FR_DAYS[d.getDay()];
+    const rows = day.pays.map(p=>`
+      <div style="display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border)">
+        <div class="avatar" style="width:32px;height:32px;font-size:12px;border-radius:8px">${initials(p.participantName)}</div>
+        <div style="flex:1;font-size:13px;font-weight:600;color:var(--text)">${p.participantName}</div>
+        ${p.time?`<span style="font-size:11px;color:#87CEEB;background:rgba(0,87,255,.08);padding:2px 7px;border-radius:5px;font-weight:600">🕐 ${p.time}</span>`:''}
+        <div style="font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--green)">+${fmt(p.amount)} F</div>
+      </div>`).join('');
+    return `<div class="card" style="padding:0;overflow:hidden;margin-bottom:10px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;background:rgba(0,87,255,.03);border-bottom:1px solid var(--border);cursor:pointer" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;gap:8px">
+          ${isToday?'<span style="font-size:10px;background:var(--blue);color:#fff;padding:2px 8px;border-radius:20px;font-weight:700">Aujourd\'hui</span>':''}
+          <span style="font-weight:700;font-size:13px;color:var(--text)">${dayName} ${day.date}</span>
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--green)">${fmt(day.total)} F</div>
+          <div style="font-size:10px;color:var(--text2)">${day.pays.length} paiement(s)</div>
+        </div>
+      </div>
+      <div ${i===0?'':'style="display:none"'}>${rows}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderHistWinners() {
+  db = loadDb();
+  const winners = (db.winners||[]).slice().reverse();
+  const tot = winners.reduce((s,w)=>s+w.amount,0);
+  const el = document.getElementById('hv-gw-weeks'); if(el) el.textContent=winners.length;
+  const el2 = document.getElementById('hv-gw-rev'); if(el2) el2.textContent=fmt(tot)+' F';
+
+  const list = document.getElementById('hv-winners-list');
+  if(!winners.length) { list.innerHTML='<div class="empty"><div class="ei">🏆</div><p>Aucun gagnant désigné.</p></div>'; return; }
+
+  list.innerHTML = winners.map(w=>`
+    <div class="hist-item">
+      <div class="hist-icon draw">🏆</div>
+      <div class="hist-info">
+        <div class="hist-name">${w.participantName}</div>
+        <div class="hist-meta">📅 ${w.weekLabel||'—'}</div>
+        <div class="hist-meta">🕐 Désigné le ${w.date} à ${w.time||'--:--'}</div>
+        <span class="badge ${w.method==='draw'?'badge-pending':'badge-ok'}" style="font-size:10px">${w.method==='draw'?'🎲 Tirage':'✏️ Manuel'}</span>
+      </div>
+      <div class="hist-amount">${fmt(w.amount)} F</div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════════
+// MON ESPACE
+// ══════════════════════════════════════════════
+let meParticipant = null;
+
+function loadMeProfile() {
+  db = loadDb();
+  const code = document.getElementById('me-code-input').value.trim().toUpperCase();
+  if(code.length !== 6) { toast('Code invalide (6 caractères)', 'err'); return; }
+  const p = db.participants.find(x=>x.code===code&&x.active!==false);
+  if(!p) { toast('Code introuvable ou compte désactivé', 'err'); return; }
+  meParticipant = p;
+  renderMeProfile();
+}
+
+function renderMeProfile() {
+  if(!meParticipant) return;
+  db = loadDb();
+  const p = db.participants.find(x=>x.id===meParticipant.id);
+  if(!p) return;
+  meParticipant = p;
+
+  document.getElementById('me-code-section').style.display='none';
+  document.getElementById('me-profile-section').style.display='block';
+
+  document.getElementById('me-avatar').textContent = initials(p.name);
+  document.getElementById('me-name').textContent = p.name;
+  document.getElementById('me-code-disp').textContent = 'Code : ' + p.code;
+
+  const myPays = db.payments.filter(x=>x.participantId===p.id&&x.status==='confirmed');
+  const tot = myPays.reduce((s,x)=>s+x.amount,0);
+  document.getElementById('me-total-paid').textContent = fmt(tot)+' F';
+  document.getElementById('me-pays-count').textContent = myPays.length;
+
+  const list = document.getElementById('me-payments-list');
+  if(!myPays.length) { list.innerHTML='<div class="empty"><div class="ei">💳</div><p>Aucun paiement.</p></div>'; return; }
+
+  const sorted = [...myPays].reverse();
+  list.innerHTML = sorted.map(pay=>{
+    const cotis = pay.amount - FRAIS;
+    const td = today();
+    const isToday = pay.date===td;
+    return `<div class="card-sm">
+      <div class="pay-history-row" style="border:none;padding:0">
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px;color:var(--text);display:flex;align-items:center;gap:6px">
+            ${isToday?'<span style="font-size:10px;background:var(--blue);color:#fff;padding:2px 7px;border-radius:10px">Aujourd\'hui</span>':''}
+            📅 ${pay.date} ${pay.time?`· 🕐 ${pay.time}`:''}
+          </div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px">Cotisation: ${fmt(cotis)} F · Frais: ${fmt(FRAIS)} F</div>
+          ${pay.ref?`<div style="font-size:11px;color:var(--text2)">📝 ${pay.ref}</div>`:''}
+        </div>
+        <div style="text-align:right">
+          <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--green)">${fmt(pay.amount)} F</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function meDeclarePayment() {
+  if(!meParticipant) return;
+  db = loadDb();
+  const amountRaw = parseInt(document.getElementById('me-amount').value)||0;
+  const ref = document.getElementById('me-ref').value.trim();
+
+  if(amountRaw < 1) { toast('Entrez un montant valide', 'err'); return; }
+  const totalAmount = amountRaw + FRAIS;
+
+  // Check already pending/confirmed today
+  const td = today();
+  const already = db.payments.find(p=>p.participantId===meParticipant.id&&p.date===td&&(p.status==='confirmed'||p.status==='pending'));
+  if(already) { toast('Paiement déjà déclaré ou confirmé aujourd\'hui', 'err'); return; }
+
+  const now = new Date();
+  db.payments.push({
+    id: db.nextId++,
+    participantId: meParticipant.id,
+    participantName: meParticipant.name,
+    amount: totalAmount,
+    frais: FRAIS,
+    date: td,
+    time: now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    dateISO: now.toISOString(),
+    ref: ref||'',
+    status: 'pending',
+    note: 'Déclaré par le membre'
+  });
+  save();
+
+  document.getElementById('me-amount').value='';
+  document.getElementById('me-ref').value='';
+  toast('Paiement déclaré ✓ En attente de validation admin', 'ok');
+  renderMeProfile();
+}
+
+function meLogout() {
+  meParticipant = null;
+  document.getElementById('me-code-section').style.display='block';
+  document.getElementById('me-profile-section').style.display='none';
+  document.getElementById('me-code-input').value='';
+}
+
+// ══════════════════════════════════════════════
+// ADMIN
+// ══════════════════════════════════════════════
+let adminLoggedIn = false;
+let adminTab = 'payments';
+let adminPayFilter = 'all';
+let pendingDelCb = null;
+
+function adminLogin() {
+  const u = document.getElementById('al-user').value.trim();
+  const p = document.getElementById('al-pass').value;
+  if(u === ADMIN_ID && p === ADMIN_PASS) {
+    adminLoggedIn = true;
+    document.getElementById('admin-login-section').style.display='none';
+    document.getElementById('admin-dashboard').style.display='block';
+    renderAdminDash();
+    toast('Connecté ✓', 'ok');
+  } else {
+    toast('Identifiants incorrects', 'err');
+    document.getElementById('al-pass').value='';
+  }
+}
+
+function adminLogout() {
+  adminLoggedIn = false;
+  document.getElementById('admin-login-section').style.display='block';
+  document.getElementById('admin-dashboard').style.display='none';
+  document.getElementById('al-user').value='';
+  document.getElementById('al-pass').value='';
+}
+
+function switchAdminTab(tab, el) {
+  adminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  ['payments','participants','dayview','lottery'].forEach(t=>{
+    document.getElementById('atab-'+t).style.display = t===tab?'block':'none';
+  });
+  if(tab==='payments') renderAdminPayments();
+  if(tab==='participants') renderAdminParticipants();
+  if(tab==='dayview') { document.getElementById('dv-date').value=today(); renderDayView(); }
+  if(tab==='lottery') renderLottery();
+}
+
+function renderAdminDash() {
+  db = loadDb();
+  if(adminTab==='payments') renderAdminPayments();
+  if(adminTab==='participants') renderAdminParticipants();
+  if(adminTab==='dayview') renderDayView();
+  if(adminTab==='lottery') renderLottery();
+}
+
+/* ─ PAYMENTS TAB ─ */
+function filterAdminPays(f, el) {
+  adminPayFilter = f;
+  document.querySelectorAll('#pay-filter-chips .chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderAdminPayments();
+}
+
+function renderAdminPayments() {
+  db = loadDb();
+  const pending = db.payments.filter(p=>p.status==='pending');
+  const confirmed = db.payments.filter(p=>p.status==='confirmed');
+  document.getElementById('at-pending-count').textContent = pending.length;
+  document.getElementById('at-confirmed-count').textContent = confirmed.length;
+
+  let pays = [...db.payments].reverse();
+  if(adminPayFilter==='pending') pays = pays.filter(p=>p.status==='pending');
+  if(adminPayFilter==='confirmed') pays = pays.filter(p=>p.status==='confirmed');
+  if(adminPayFilter==='rejected') pays = pays.filter(p=>p.status==='rejected');
+
+  const list = document.getElementById('at-pays-list');
+  if(!pays.length) { list.innerHTML='<div class="empty"><div class="ei">💳</div><p>Aucun paiement.</p></div>'; return; }
+
+  list.innerHTML = pays.map(p=>{
+    const stCls = p.status==='confirmed'?'badge-ok':p.status==='rejected'?'badge-late':'badge-pending';
+    const stLbl = p.status==='confirmed'?'✅':'❌'==='rejected'?'❌':'⏳';
+    const cotis = p.amount - (p.frais||FRAIS);
+    return `<div class="card-sm">
+      <div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div class="avatar" style="width:36px;height:36px;font-size:13px;border-radius:9px">${initials(p.participantName)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:13px;color:var(--text)">${p.participantName}</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:2px">📅 ${p.date} ${p.time?`· 🕐 ${p.time}`:''}</div>
+          <div style="font-size:11px;color:var(--text2)">Cotisation: ${fmt(cotis)} F · Frais: ${fmt(p.frais||FRAIS)} F</div>
+          ${p.ref?`<div style="font-size:11px;color:var(--text2)">📝 ${p.ref}</div>`:''}
+          ${p.note?`<div style="font-size:11px;color:var(--text2);font-style:italic">${p.note}</div>`:''}
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--green)">${fmt(p.amount)} F</div>
+          <span class="badge ${stCls}" style="font-size:10px;margin-top:3px">${p.status==='confirmed'?'✅ Confirmé':p.status==='rejected'?'❌ Rejeté':'⏳ En attente'}</span>
+        </div>
+      </div>
+      <div class="pay-table-actions" style="margin-top:10px;justify-content:flex-end">
+        ${p.status!=='confirmed'?`<button class="btn-sm btn-sm-ok" onclick="setPayStatus(${p.id},'confirmed')">✅ Valider</button>`:''}
+        ${p.status!=='rejected'?`<button class="btn-sm btn-sm-warn" onclick="setPayStatus(${p.id},'rejected')">❌ Rejeter</button>`:''}
+        <button class="btn-sm btn-sm-del" onclick="delPay(${p.id})">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setPayStatus(id, status) {
+  db = loadDb();
+  const p = db.payments.find(x=>x.id===id);
+  if(!p) return;
+  p.status = status;
+  // Sync participant status
+  const part = db.participants.find(x=>x.id===p.participantId);
+  if(part && status==='confirmed') part.lastPaidDate = p.date;
+  save();
+  renderAdminPayments();
+  toast(status==='confirmed'?'Paiement validé ✓':'Paiement rejeté', status==='confirmed'?'ok':'inf');
+}
+
+function delPay(id) {
+  showDelModal(`Supprimer ce paiement définitivement ?`, ()=>{
+    db = loadDb();
+    db.payments = db.payments.filter(x=>x.id!==id);
+    save(); renderAdminPayments(); toast('Paiement supprimé','inf');
+  });
+}
+
+/* ─ PARTICIPANTS TAB ─ */
+function addParticipant() {
+  db = loadDb();
+  const name = document.getElementById('ap-name').value.trim();
+  const phone = document.getElementById('ap-phone').value.trim();
+  const amount = parseInt(document.getElementById('ap-amount').value)||0;
+
+  if(!name) { toast('Nom requis','err'); return; }
+  if(!amount||amount<1) { toast('Montant invalide','err'); return; }
+
+  const code = genCode();
+  db.participants.push({id:db.nextId++,name,phone,amount,code,active:true,createdAt:nowISO()});
+  save();
+
+  document.getElementById('ap-name').value='';
+  document.getElementById('ap-phone').value='';
+  document.getElementById('ap-amount').value='';
+
+  // Show code modal
+  document.getElementById('cm-code').textContent = code;
+  document.getElementById('cm-name').textContent = `Participant : ${name}`;
+  openModal('code-modal');
+
+  renderAdminParticipants();
+  toast(`${name} ajouté ✓`,'ok');
+}
+
+function renderAdminParticipants() {
+  db = loadDb();
+  const parts = db.participants;
+  document.getElementById('ap-count').textContent = parts.filter(p=>p.active!==false).length;
+
+  const list = document.getElementById('at-parts-list');
+  if(!parts.length) { list.innerHTML='<div class="empty"><div class="ei">👥</div><p>Aucun participant.</p></div>'; return; }
+
+  list.innerHTML = parts.map(p=>{
+    const myPays = db.payments.filter(x=>x.participantId===p.id&&x.status==='confirmed');
+    const tot = myPays.reduce((s,x)=>s+x.amount,0);
+    return `<div class="card-sm">
+      <div class="p-row">
+        <div class="avatar" style="${p.active===false?'opacity:.4':'background:linear-gradient(135deg,var(--blue),var(--blue3))'}">${initials(p.name)}</div>
+        <div class="p-info">
+          <div class="p-name" style="${p.active===false?'text-decoration:line-through;color:var(--text2)':''}">${p.name}</div>
+          <div class="p-meta">${p.phone||''} · ${fmt(p.amount)} F/j</div>
+          <div style="margin-top:4px">
+            <span class="code-badge" onclick="revealCode('${p.code}','${p.name}')" title="Afficher le code">🔑 ${p.code}</span>
+          </div>
+        </div>
+        <div class="p-right">
+          <div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--green)">${fmt(tot)} F</div>
+          <div style="font-size:10px;color:var(--text2);margin-bottom:6px">${myPays.length} paiements</div>
+          <span class="badge ${p.active===false?'badge-off':'badge-ok'}">${p.active===false?'Inactif':'Actif'}</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;justify-content:flex-end;flex-wrap:wrap">
+        <button class="btn-sm ${p.active===false?'btn-sm-ok':'btn-sm-warn'}" onclick="togglePart(${p.id})">${p.active===false?'✅ Réactiver':'⏸ Désactiver'}</button>
+        <button class="btn-sm btn-sm-del" onclick="delPart(${p.id})">🗑 Supprimer</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function revealCode(code, name) {
+  document.getElementById('cm-code').textContent = code;
+  document.getElementById('cm-name').textContent = `Participant : ${name}`;
+  openModal('code-modal');
+}
+
+function togglePart(id) {
+  db = loadDb();
+  const p = db.participants.find(x=>x.id===id);
+  if(!p) return;
+  p.active = p.active===false ? true : false;
+  save(); renderAdminParticipants();
+  toast(p.active?'Participant réactivé':'Participant désactivé', 'inf');
+}
+
+function delPart(id) {
+  db = loadDb();
+  const p = db.participants.find(x=>x.id===id);
+  if(!p) return;
+  showDelModal(`Supprimer "${p.name}" et tous ses paiements ?`, ()=>{
+    db = loadDb();
+    db.participants = db.participants.filter(x=>x.id!==id);
+    db.payments = db.payments.filter(x=>x.participantId!==id);
+    save(); renderAdminParticipants(); toast(`${p.name} supprimé`,'inf');
+  });
+}
+
+/* ─ DAY VIEW TAB ─ */
+function renderDayView() {
+  db = loadDb();
+  const dateVal = document.getElementById('dv-date').value;
+  if(!dateVal) return;
+  const dateStr = dateVal; // YYYY-MM-DD
+  const displayDate = new Date(dateStr+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const active = db.participants.filter(p=>p.active!==false);
+  const pays = db.payments.filter(p=>p.date===dateStr);
+
+  const paidIds = new Map(); // participantId → payment
+  pays.forEach(p=>{ if(p.status==='confirmed') paidIds.set(p.participantId,p); });
+  const pendingIds = new Map();
+  pays.forEach(p=>{ if(p.status==='pending') pendingIds.set(p.participantId,p); });
+
+  const paidCount = paidIds.size;
+  const unpaidCount = active.length - paidIds.size;
+  document.getElementById('dv-paid-count').textContent = paidCount;
+  document.getElementById('dv-unpaid-count').textContent = Math.max(0,unpaidCount);
+
+  const list = document.getElementById('at-dayview-list');
+
+  const title = `<div style="font-size:13px;font-weight:600;color:var(--text2);margin-bottom:12px;text-align:center;text-transform:capitalize">${displayDate}</div>`;
+
+  if(!active.length) { list.innerHTML=title+'<div class="empty"><div class="ei">👥</div><p>Aucun participant actif.</p></div>'; return; }
+
+  // Sort: paid first, pending, then not paid
+  const sorted = [...active].sort((a,b)=>{
+    const aP = paidIds.has(a.id)?0:pendingIds.has(a.id)?1:2;
+    const bP = paidIds.has(b.id)?0:pendingIds.has(b.id)?1:2;
+    return aP-bP;
+  });
+
+  list.innerHTML = title + sorted.map(p=>{
+    const pay = paidIds.get(p.id);
+    const pending = pendingIds.get(p.id);
+    let statusDot='ds-none', statusBadge='badge-off', statusLabel='Non payé', dotTitle='Non payé';
+    if(pay) { statusDot='ds-paid'; statusBadge='badge-ok'; statusLabel='✅ Payé'; dotTitle='Payé'; }
+    else if(pending) { statusDot='ds-pending'; statusBadge='badge-pending'; statusLabel='⏳ En attente'; dotTitle='En attente de validation'; }
+
+    return `<div class="day-row">
+      <div class="day-status-dot ${statusDot}" title="${dotTitle}"></div>
+      <div class="avatar" style="width:36px;height:36px;font-size:13px;border-radius:9px">${initials(p.name)}</div>
+      <div class="p-info">
+        <div class="p-name">${p.name}</div>
+        <div class="p-meta">${p.phone||''} · ${fmt(p.amount)} F/j</div>
+        ${pay&&pay.time?`<div class="p-meta">🕐 Payé à ${pay.time}</div>`:''}
+        ${pending?`<div class="p-meta">⏳ Déclaré à ${pending.time||'—'} (validation en attente)</div>`:''}
+      </div>
+      <div class="p-right">
+        <span class="badge ${statusBadge}" style="font-size:11px">${statusLabel}</span>
+        ${pay?`<div style="font-family:'Playfair Display',serif;font-size:14px;font-weight:700;color:var(--green);margin-top:4px">${fmt(pay.amount)} F</div>`:''}
+        ${!pay&&!pending?`<button class="btn-sm btn-sm-blue" style="margin-top:6px" onclick="quickAddPayment(${p.id},'${dateStr}')">+ Ajouter</button>`:''}
+        ${pending?`<div style="display:flex;gap:5px;margin-top:5px"><button class="btn-sm btn-sm-ok" onclick="setPayStatus(${pending.id},'confirmed')">✅</button><button class="btn-sm btn-sm-del" onclick="setPayStatus(${pending.id},'rejected')">❌</button></div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function quickAddPayment(participantId, dateStr) {
+  db = loadDb();
+  const p = db.participants.find(x=>x.id===participantId);
+  if(!p) return;
+  const totalAmount = p.amount + FRAIS;
+  const d = new Date(dateStr+'T12:00:00');
+  db.payments.push({
+    id: db.nextId++,
+    participantId: p.id,
+    participantName: p.name,
+    amount: totalAmount,
+    frais: FRAIS,
+    date: dateStr,
+    time: '—',
+    dateISO: d.toISOString(),
+    ref:'',
+    status:'confirmed',
+    note:'Ajouté manuellement par admin'
+  });
+  save(); renderDayView();
+  toast(`Paiement de ${p.name} ajouté ✓`,'ok');
+}
+
+/* ─ LOTTERY TAB ─ */
+let lottWinnerData = null;
+
+function renderLottery() {
+  db = loadDb();
+  const {start,end} = getWeekBounds(Date.now());
+
+  // Cagnotte = confirmed payments this week
+  const weekPays = db.payments.filter(p=>p.status==='confirmed'&&new Date(p.dateISO)>=start&&new Date(p.dateISO)<=end);
+  const pot = weekPays.reduce((s,p)=>s+p.amount,0);
+  document.getElementById('lott-pot').textContent = fmt(pot)+' FCFA';
+  document.getElementById('lott-week-range').textContent = 'Semaine du '+weekLabel(Date.now());
+
+  // Already a winner this week?
+  const alreadyWon = (db.winners||[]).find(w=>{ const d=new Date(w.dateISO); return d>=start&&d<=end; });
+
+  // Eligible: active participants who haven't won this CYCLE, who have paid this week
+  const paidThisWeekIds = new Set(weekPays.map(p=>p.participantId));
+  const wonThisCycle = new Set(((db.winners||[]).filter(w=>w.cycleId===db.cycleId)).map(w=>w.participantId));
+  const eligible = db.participants.filter(p=>p.active!==false&&paidThisWeekIds.has(p.id)&&!wonThisCycle.has(p.id));
+
+  document.getElementById('lott-eligible-info').textContent =
+    `${eligible.length} participant(s) éligible(s) · ${wonThisCycle.size} exclu(s) (déjà gagné ce cycle)`;
+
+  const spinBtn = document.getElementById('lott-spin-btn');
+  if(alreadyWon) {
+    spinBtn.disabled = true;
+    spinBtn.textContent = `🏆 Gagnant désigné : ${alreadyWon.participantName}`;
+  } else {
+    spinBtn.disabled = eligible.length < 1;
+    spinBtn.textContent = eligible.length < 1 ? '⚠️ Aucun participant éligible' : '🎲 Lancer le tirage';
+  }
+
+  // Cycle winners list
+  const cycleWinners = (db.winners||[]).filter(w=>w.cycleId===db.cycleId).reverse();
+  const clist = document.getElementById('at-cycle-winners');
+  clist.innerHTML = !cycleWinners.length
+    ? '<div class="empty" style="padding:30px 20px"><div class="ei" style="font-size:32px">🎯</div><p>Aucun gagnant ce cycle.</p></div>'
+    : cycleWinners.map((w,i)=>`<div class="card-sm" style="display:flex;align-items:center;gap:12px">
+        <div style="width:32px;height:32px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">🏆</div>
+        <div style="flex:1">
+          <div style="font-weight:700;font-size:13px;color:var(--text)">${w.participantName}</div>
+          <div style="font-size:11px;color:var(--text2)">${w.weekLabel||'—'} · ${w.date}</div>
+        </div>
+        <div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--green)">${fmt(w.amount)} F</div>
+      </div>`).join('');
+}
+
+function spinLottery() {
+  db = loadDb();
+  const {start,end} = getWeekBounds(Date.now());
+  const weekPays = db.payments.filter(p=>p.status==='confirmed'&&new Date(p.dateISO)>=start&&new Date(p.dateISO)<=end);
+  const pot = weekPays.reduce((s,p)=>s+p.amount,0);
+  const paidThisWeekIds = new Set(weekPays.map(p=>p.participantId));
+  const wonThisCycle = new Set(((db.winners||[]).filter(w=>w.cycleId===db.cycleId)).map(w=>w.participantId));
+  const eligible = db.participants.filter(p=>p.active!==false&&paidThisWeekIds.has(p.id)&&!wonThisCycle.has(p.id));
+
+  if(!eligible.length) { toast('Aucun participant éligible','err'); return; }
+
+  // Pick winner
+  const winner = eligible[Math.floor(Math.random()*eligible.length)];
+  lottWinnerData = {winner, pot, weekLabel:weekLabel(Date.now()), weekStart:start.toISOString()};
+
+  // Build reel
+  const drum = document.getElementById('lott-drum');
+  const reel = document.getElementById('lott-reel');
+  drum.style.display = 'block';
+  document.getElementById('lott-result').classList.remove('show');
+
+  const names = [];
+  for(let r=0;r<8;r++) {
+    [...eligible].sort(()=>Math.random()-.5).forEach(p=>names.push(p.name));
+  }
+  names.push(winner.name);
+
+  reel.innerHTML = names.map((n,i)=>`<div class="drum-item ${i===names.length-1?'win-item':''}">${n}</div>`).join('');
+
+  // Animate
+  const itemH = 40;
+  const target = -(names.length-1)*itemH + 16;
+  reel.style.transition = 'none';
+  reel.style.transform = 'translateY(0)';
+
+  const spinBtn = document.getElementById('lott-spin-btn');
+  spinBtn.disabled = true;
+  spinBtn.textContent = '🎰 Tirage en cours…';
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      reel.style.transition = 'transform 3.6s cubic-bezier(0.17,0.67,0.12,1)';
+      reel.style.transform = `translateY(${target}px)`;
+    });
+  });
+
+  setTimeout(()=>{
+    drum.style.display='none';
+    document.getElementById('lott-winner-name').textContent = winner.name;
+    document.getElementById('lott-winner-sub').textContent = `Cagnotte: ${fmt(pot)} FCFA · ${weekLabel(Date.now())}`;
+    document.getElementById('lott-result').classList.add('show');
+    launchConfetti();
+  },3800);
+}
+
+function closeLottResult() {
+  document.getElementById('lott-result').classList.remove('show');
+  lottWinnerData = null;
+  const spinBtn = document.getElementById('lott-spin-btn');
+  spinBtn.disabled = false;
+  spinBtn.textContent = '🎲 Lancer le tirage';
+}
+
+function confirmLottWinner() {
+  if(!lottWinnerData) return;
+  db = loadDb();
+  const {winner, pot, weekLabel:wl, weekStart} = lottWinnerData;
+  const now = new Date();
+  if(!db.winners) db.winners=[];
+  db.winners.push({
+    id: db.nextId++,
+    participantId: winner.id,
+    participantName: winner.name,
+    weekLabel: wl,
+    weekStart,
+    amount: pot,
+    method: 'draw',
+    date: now.toLocaleDateString('fr-FR'),
+    time: now.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),
+    dateISO: now.toISOString(),
+    cycleId: db.cycleId
+  });
+  save();
+  lottWinnerData = null;
+  document.getElementById('lott-result').classList.remove('show');
+  toast(`🏆 ${winner.name} désigné bénéficiaire !`,'ok');
+  renderLottery();
+  renderHome();
+}
+
+function resetLotteryCycle() {
+  showDelModal('Réinitialiser le cycle ? Les gagnants précédents seront exclus de l\'historique de cycle mais conservés dans l\'historique global.', ()=>{
+    db = loadDb();
+    db.cycleId = (db.cycleId||1)+1;
+    db.cycleName = 'Cycle ' + new Date().toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+    save();
+    renderLottery();
+    toast('Cycle réinitialisé ✓','ok');
+  });
+}
+
+function launchConfetti() {
+  const wrap = document.getElementById('lott-confetti');
+  wrap.innerHTML='';
+  const colors=['#0057FF','#3380FF','#12B06A','#F0A500','#fff','#FF6B6B'];
+  for(let i=0;i<40;i++){
+    const el=document.createElement('div');
+    el.className='cf';
+    const c=colors[Math.floor(Math.random()*colors.length)];
+    el.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*30}%;background:${c};width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;border-radius:${Math.random()>.5?'50%':'2px'};animation:cfall ${1+Math.random()*2}s ${Math.random()*.8}s ease-in forwards`;
+    wrap.appendChild(el);
+  }
+}
+
+// ══════════════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function showDelModal(msg, cb) {
+  document.getElementById('del-modal-msg').textContent = msg;
+  pendingDelCb = cb;
+  openModal('del-modal');
+}
+
+document.getElementById('del-confirm-btn').addEventListener('click',()=>{
+  if(pendingDelCb) { pendingDelCb(); pendingDelCb=null; }
+  closeModal('del-modal');
+});
+
+['install-modal','del-modal','code-modal'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',function(e){ if(e.target===this) closeModal(id); });
+});
+
+function openInstallModal() { openModal('install-modal'); }
+
+// ══════════════════════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════════════════════
+let deferredPrompt = null;
+(function injectManifest(){
+  const m={name:'SiDaCo Tontine',short_name:'SiDaCo',start_url:'.',display:'standalone',background_color:'#F4F7FF',theme_color:'#0057FF',icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230057FF'/%3E%3Ctext y='130' x='96' text-anchor='middle' font-size='120'%3E🤝%3C/text%3E%3C/svg%3E",sizes:'192x192',type:'image/svg+xml'}]};
+  const b=new Blob([JSON.stringify(m)],{type:'application/json'});
+  document.getElementById('pwa-manifest').href=URL.createObjectURL(b);
+})();
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault(); deferredPrompt=e;
+  document.getElementById('native-install-btn').style.display='block';
+});
+
+window.addEventListener('appinstalled',()=>{
+  deferredPrompt=null;
+  toast('Application installée ✓','ok');
+});
+
+async function triggerInstall(){
+  if(!deferredPrompt){toast('Déjà installée ou non disponible','inf');return;}
+  deferredPrompt.prompt();
+  const{outcome}=await deferredPrompt.userChoice;
+  if(outcome==='accepted'){deferredPrompt=null;closeModal('install-modal');}
+}
+
+// ══════════════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════════════
+let toastTimer;
+function toast(msg,type='inf'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+renderHome();
+document.getElementById('hv-week-next').disabled = true;
+// Init day view date
+</script>
+</body>
+</html>
